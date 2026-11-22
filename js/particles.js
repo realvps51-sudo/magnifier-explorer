@@ -99,18 +99,19 @@
     const px = sparkleOrigin.x + Math.cos(angle) * dist;
     const py = sparkleOrigin.y + Math.sin(angle) * dist;
 
+    const colors = ['#FFE600', '#FFF59D', '#00E5FF', '#FFFFFF', '#FFD54F', '#76FF03'];
     particles.push({
       type: 'sparkle',
       x: px,
       y: py,
-      vx: (Math.random() - 0.5) * 0.8,
-      vy: -Math.random() * 1.2 - 0.3,
-      size: Math.random() * 7 + 4,
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: -Math.random() * 1.5 - 0.4,
+      size: Math.random() * 9 + 6,
       rot: Math.random() * Math.PI,
-      rotSpeed: (Math.random() - 0.5) * 0.15,
+      rotSpeed: (Math.random() - 0.5) * 0.2,
       life: 0,
-      maxLife: Math.floor(Math.random() * 25 + 20),
-      color: Math.random() > 0.4 ? '#FFEB3B' : (Math.random() > 0.5 ? '#80D8FF' : '#FFFFFF')
+      maxLife: Math.floor(Math.random() * 28 + 24),
+      color: colors[Math.floor(Math.random() * colors.length)]
     });
   }
 
@@ -198,8 +199,9 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Continuous sparkle generator when near target
-    if (isSparkling && Math.random() > 0.3) {
+    if (isSparkling) {
       spawnSparkleParticle();
+      if (Math.random() > 0.2) spawnSparkleParticle();
       if (Math.random() > 0.5) spawnSparkleParticle();
     }
 

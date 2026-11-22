@@ -104,7 +104,7 @@ html, body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 5;
+  z-index: 12;
 }
 
 #hint-overlay {
@@ -114,7 +114,7 @@ html, body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 6;
+  z-index: 13;
 }
 
 /* --- Top Header Bar --- */
@@ -586,7 +586,6 @@ html, body {
 #claim-btn {
   position: absolute;
   top: 85px;
-  left: 220px;
   background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
   box-shadow: 0 6px 0 var(--c-green-shadow), 0 8px 20px rgba(22, 163, 74, 0.4);
   color: #ffffff;
@@ -605,7 +604,20 @@ html, body {
   opacity: 0;
   transform: scale(0.6);
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.25s ease;
+}
+
+/* Default / Left half of screen: button appears to the right of lens */
+#claim-btn,
+#claim-btn.position-right {
+  left: 220px;
+  right: auto;
+}
+
+/* Right half of screen: button appears to the left of lens (away from right sidebar) */
+#claim-btn.position-left {
+  left: -135px;
+  right: auto;
 }
 
 #claim-btn.visible {
@@ -2321,18 +2333,19 @@ html, body {
     const px = sparkleOrigin.x + Math.cos(angle) * dist;
     const py = sparkleOrigin.y + Math.sin(angle) * dist;
 
+    const colors = ['#FFE600', '#FFF59D', '#00E5FF', '#FFFFFF', '#FFD54F', '#76FF03'];
     particles.push({
       type: 'sparkle',
       x: px,
       y: py,
-      vx: (Math.random() - 0.5) * 0.8,
-      vy: -Math.random() * 1.2 - 0.3,
-      size: Math.random() * 7 + 4,
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: -Math.random() * 1.5 - 0.4,
+      size: Math.random() * 9 + 6,
       rot: Math.random() * Math.PI,
-      rotSpeed: (Math.random() - 0.5) * 0.15,
+      rotSpeed: (Math.random() - 0.5) * 0.2,
       life: 0,
-      maxLife: Math.floor(Math.random() * 25 + 20),
-      color: Math.random() > 0.4 ? '#FFEB3B' : (Math.random() > 0.5 ? '#80D8FF' : '#FFFFFF')
+      maxLife: Math.floor(Math.random() * 28 + 24),
+      color: colors[Math.floor(Math.random() * colors.length)]
     });
   }
 
@@ -2420,8 +2433,9 @@ html, body {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     // Continuous sparkle generator when near target
-    if (isSparkling && Math.random() > 0.3) {
+    if (isSparkling) {
       spawnSparkleParticle();
+      if (Math.random() > 0.2) spawnSparkleParticle();
       if (Math.random() > 0.5) spawnSparkleParticle();
     }
 
@@ -2625,6 +2639,9 @@ html, body {
     magnifierEl.style.left = `${lx - LENS_RADIUS}px`;
     magnifierEl.style.top = `${ly - LENS_RADIUS}px`;
 
+    // Dynamic Claim Button placement (Right half -> Button on LEFT; Left half -> Button on RIGHT)
+    updateClaimButtonPlacement();
+
     // Apply exact Plan.md formula to inner zoomed duplicate scene
     const tx = LENS_RADIUS - lx * ZOOM_FACTOR;
     const ty = LENS_RADIUS - ly * ZOOM_FACTOR;
@@ -2759,8 +2776,20 @@ html, body {
     }
   }
 
+  function updateClaimButtonPlacement() {
+    if (!claimBtnEl) return;
+    if (lx > STAGE_WIDTH / 2) {
+      claimBtnEl.classList.add('position-left');
+      claimBtnEl.classList.remove('position-right');
+    } else {
+      claimBtnEl.classList.add('position-right');
+      claimBtnEl.classList.remove('position-left');
+    }
+  }
+
   function showClaimButton(target) {
     if (!claimBtnEl) return;
+    updateClaimButtonPlacement();
     claimBtnEl.classList.add('visible');
     claimBtnEl.style.opacity = '1';
     claimBtnEl.style.pointerEvents = 'auto';

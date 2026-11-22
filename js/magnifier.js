@@ -68,6 +68,9 @@
     magnifierEl.style.left = `${lx - LENS_RADIUS}px`;
     magnifierEl.style.top = `${ly - LENS_RADIUS}px`;
 
+    // Dynamic Claim Button placement (Right half -> Button on LEFT; Left half -> Button on RIGHT)
+    updateClaimButtonPlacement();
+
     // Apply exact Plan.md formula to inner zoomed duplicate scene
     const tx = LENS_RADIUS - lx * ZOOM_FACTOR;
     const ty = LENS_RADIUS - ly * ZOOM_FACTOR;
@@ -202,8 +205,20 @@
     }
   }
 
+  function updateClaimButtonPlacement() {
+    if (!claimBtnEl) return;
+    if (lx > STAGE_WIDTH / 2) {
+      claimBtnEl.classList.add('position-left');
+      claimBtnEl.classList.remove('position-right');
+    } else {
+      claimBtnEl.classList.add('position-right');
+      claimBtnEl.classList.remove('position-left');
+    }
+  }
+
   function showClaimButton(target) {
     if (!claimBtnEl) return;
+    updateClaimButtonPlacement();
     claimBtnEl.classList.add('visible');
     claimBtnEl.style.opacity = '1';
     claimBtnEl.style.pointerEvents = 'auto';

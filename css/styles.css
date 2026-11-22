@@ -97,7 +97,7 @@ html, body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 5;
+  z-index: 12;
 }
 
 #hint-overlay {
@@ -107,7 +107,7 @@ html, body {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 6;
+  z-index: 13;
 }
 
 /* --- Top Header Bar --- */
@@ -579,7 +579,6 @@ html, body {
 #claim-btn {
   position: absolute;
   top: 85px;
-  left: 220px;
   background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
   box-shadow: 0 6px 0 var(--c-green-shadow), 0 8px 20px rgba(22, 163, 74, 0.4);
   color: #ffffff;
@@ -598,7 +597,20 @@ html, body {
   opacity: 0;
   transform: scale(0.6);
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.25s ease;
+}
+
+/* Default / Left half of screen: button appears to the right of lens */
+#claim-btn,
+#claim-btn.position-right {
+  left: 220px;
+  right: auto;
+}
+
+/* Right half of screen: button appears to the left of lens (away from right sidebar) */
+#claim-btn.position-left {
+  left: -135px;
+  right: auto;
 }
 
 #claim-btn.visible {
