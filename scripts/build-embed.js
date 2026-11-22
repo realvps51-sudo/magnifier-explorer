@@ -1,5 +1,5 @@
 /**
- * Single-file bundler for Embed (dist/embed.html)
+ * Single-file bundler for Embed (dist/embed.html and dist/index.html)
  * Inlines index.html, css/styles.css, and all js/*.js into a 100% self-contained HTML file.
  */
 
@@ -11,6 +11,7 @@ const distDir = path.join(rootDir, 'dist');
 const indexPath = path.join(rootDir, 'index.html');
 const cssPath = path.join(rootDir, 'css', 'styles.css');
 const distPath = path.join(distDir, 'embed.html');
+const distIndexPath = path.join(distDir, 'index.html');
 
 if (!fs.existsSync(distDir)) {
   fs.mkdirSync(distDir, { recursive: true });
@@ -54,7 +55,10 @@ for (const scriptRel of scripts) {
   }
 }
 
+// Write both dist/embed.html and dist/index.html for hosting platforms
 fs.writeFileSync(distPath, html, 'utf-8');
+fs.writeFileSync(distIndexPath, html, 'utf-8');
+
 const stats = fs.statSync(distPath);
-console.log(`\n🎉 Success: Generated ${distPath}`);
+console.log(`\n🎉 Success: Generated ${distPath} and ${distIndexPath}`);
 console.log(`📦 Total bundle size: ${(stats.size / 1024).toFixed(1)} KB`);
