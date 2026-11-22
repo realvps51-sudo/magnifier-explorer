@@ -17,6 +17,57 @@ if (!fs.existsSync(distDir)) {
   fs.mkdirSync(distDir, { recursive: true });
 }
 
+// 1. Build / refresh js/assets_data.js directly from assets folder
+const bgs = {
+  bg1: 'assets/bg_level1.jpg',
+  bg2: 'assets/bg_level2.jpg',
+  bg3: 'assets/bg_level3.jpg'
+};
+const targets = [
+  'ant', 'leaf', 'butterfly', 'turtle',
+  'ladybug', 'caterpillar', 'ants_crumb', 'forest_creature',
+  'jellyfish', 'hermit_crab', 'starfish', 'treasure_chest'
+];
+
+const assetsData = {
+  version: Date.now(),
+  backgrounds: {},
+  targets: {},
+  silhouettes: {}
+};
+
+for (const [k, relPath] of Object.entries(bgs)) {
+  const fullP = path.join(rootDir, relPath);
+  if (fs.existsSync(fullP)) {
+    assetsData.backgrounds[k] = 'data:image/jpeg;base64,' + fs.readFileSync(fullP).toString('base64');
+  }
+}
+
+for (const name of targets) {
+  const fullP = path.join(rootDir, `assets/targets_cutout/${name}.png`);
+  if (fs.existsSync(fullP)) {
+    assetsData.targets[name] = 'data:image/png;base64,' + fs.readFileSync(fullP).toString('base64');
+  }
+  const silP = path.join(rootDir, `assets/targets_cutout/${name}_sil.png`);
+  if (fs.existsSync(silP)) {
+    assetsData.silhouettes[name] = 'data:image/png;base64,' + fs.readFileSync(silP).toString('base64');
+  }
+}
+
+const assetsJsPath = path.join(rootDir, 'js/assets_data.js');
+const assetsJsCode = `// assets_data.js - Embedded High-Resolution Illustrated Game Assets (Auto-compiled)
+(function(root) {
+  var ASSETS = ${JSON.stringify(assetsData)};
+  if (typeof module === "object" && module.exports) {
+    module.exports = ASSETS;
+  } else {
+    root.GAME_ASSETS = ASSETS;
+  }
+})(typeof self !== "undefined" ? self : this);
+`;
+fs.writeFileSync(assetsJsPath, assetsJsCode, 'utf-8');
+console.log(`✓ Auto-compiled latest assets_data.js (${(fs.statSync(assetsJsPath).size / 1024).toFixed(1)} KB)`);
+
 let html = fs.readFileSync(indexPath, 'utf-8');
 
 // Inline CSS
