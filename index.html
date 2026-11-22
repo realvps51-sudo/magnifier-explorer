@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>العدسات المكبرة — مغامرة المستكشف الصغير</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Viewport container that fills 100% of the iframe/screen -->
+  <div id="game-viewport">
+
+    <!-- Fixed 16:9 Virtual Stage (1280x720) -->
+    <div id="game-stage">
+
+      <!-- Base Scene Layer (Background landscape & unmagnified targets) -->
+      <div id="base-scene"></div>
+
+      <!-- Particle Canvas Layer (Sparkles & Confetti) -->
+      <canvas id="particles-canvas" width="1280" height="720"></canvas>
+
+      <!-- Hint Lighting Wave Overlay -->
+      <div id="hint-overlay"></div>
+
+      <!-- Optical Magnifying Glass Container (210px Circle, R=105px) -->
+      <div id="magnifier">
+        <!-- Lens Viewport (Circular clip) -->
+        <div id="lens-view">
+          <!-- Synchronized Zoomed Duplicate Scene (1280x720 scaled 2.4x) -->
+          <div id="lens-content"></div>
+          <!-- Specular Glare & Glass Reflection -->
+          <div id="lens-glass"></div>
+        </div>
+
+        <!-- Custom SVG Lens Outer Frame per Level (Wooden / Branch / Brass) -->
+        <div id="lens-frame"></div>
+
+        <!-- Touch / Drag Handle Area -->
+        <div id="lens-handle" title="اسحب من المقبض"></div>
+
+        <!-- Initial Drag Hint Pointer Hand -->
+        <div id="drag-hint">
+          <div class="hint-hand-icon">
+            <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22 6C20.9 6 20 6.9 20 8V23.5L16.2 21.8C15.2 21.3 14 21.6 13.3 22.4L12 23.8L21.4 33.7C22.4 34.8 23.9 35.4 25.4 35.4H35C37.2 35.4 39 33.6 39 31.4V19C39 17.9 38.1 17 37 17C36.8 17 36.6 17 36.4 17.1C36.1 16.2 35.2 15.5 34.2 15.5C33.8 15.5 33.4 15.6 33.1 15.8C32.7 14.8 31.7 14.1 30.6 14.1C30.2 14.1 29.8 14.2 29.5 14.4V8C29.5 6.9 28.6 6 27.5 6C26.4 6 25.5 6.9 25.5 8V16H24V8C24 6.9 23.1 6 22 6Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="hint-hand-text">اسحب العدسة!</div>
+        </div>
+
+        <!-- Proximity Pulsing Claim Button -->
+        <button id="claim-btn" type="button" aria-label="اكتشف العنصر">
+          <span style="font-size: 24px;">🔍</span>
+          <span>اكتشف!</span>
+        </button>
+      </div>
+
+      <!-- Top Header Bar -->
+      <header id="top-bar">
+        <!-- Navigation Controls -->
+        <div class="controls-cluster">
+          <!-- Home / Level Select Button -->
+          <button id="btn-home" class="btn-chunky btn-circle btn-home" type="button" title="المراحل" aria-label="اختيار المرحلة">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5L12 3l9 7.5V20a1.5 1.5 0 0 1-1.5 1.5H4.5A1.5 1.5 0 0 1 3 20v-9.5z"/>
+              <path d="M9 21v-7h6v7"/>
+            </svg>
+          </button>
+
+          <!-- Reset Current Level Button -->
+          <button id="btn-reset" class="btn-chunky btn-circle btn-reset" type="button" title="إعادة المرحلة" aria-label="إعادة المرحلة">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+          </button>
+
+          <!-- Sound Toggle Button -->
+          <button id="btn-sound" class="btn-chunky btn-circle btn-sound" type="button" title="كتم/تشغيل الصوت" aria-label="تشغيل أو كتم الصوت">
+            <svg id="icon-sound-on" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" style="display: none;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <!-- Hint Button -->
+          <button id="btn-hint" class="btn-chunky btn-circle btn-hint" type="button" title="مساعدة" aria-label="تلميح مساعدة">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-1.3l-.85-.6A5.006 5.006 0 0 1 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Title Banner -->
+        <div id="title-banner">
+          <svg class="title-lens-icon" viewBox="0 0 36 36" fill="none">
+            <circle cx="15" cy="15" r="10" stroke="#0284C7" stroke-width="4" fill="#E0F2FE"/>
+            <path d="M23 23L31 31" stroke="#D97706" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="3" fill="#FFFFFF"/>
+          </svg>
+          <h1 id="game-title">العدسات المكبرة</h1>
+        </div>
+
+        <!-- Star Progress Bar (4 Stars) -->
+        <div id="stars-container" aria-label="النجوم المكتسبة">
+          <div class="star-slot" id="star-1" data-star-index="0">
+            <svg viewBox="0 0 24 24" class="star-empty"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <div class="star-slot" id="star-2" data-star-index="1">
+            <svg viewBox="0 0 24 24" class="star-empty"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <div class="star-slot" id="star-3" data-star-index="2">
+            <svg viewBox="0 0 24 24" class="star-empty"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <div class="star-slot" id="star-4" data-star-index="3">
+            <svg viewBox="0 0 24 24" class="star-empty"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+        </div>
+      </header>
+
+      <!-- Glassmorphism Side Silhouette Target Panel -->
+      <aside id="targets-panel" aria-label="العناصر المطلوب اكتشافها">
+        <div class="targets-header">ابحث عن:</div>
+
+        <!-- 4 Target Slots -->
+        <div class="target-slot" id="target-slot-0" data-target-index="0">
+          <div class="target-check">✓</div>
+          <div class="target-silhouette-wrapper" id="target-icon-0"></div>
+          <div class="target-name" id="target-name-0">...</div>
+        </div>
+
+        <div class="target-slot" id="target-slot-1" data-target-index="1">
+          <div class="target-check">✓</div>
+          <div class="target-silhouette-wrapper" id="target-icon-1"></div>
+          <div class="target-name" id="target-name-1">...</div>
+        </div>
+
+        <div class="target-slot" id="target-slot-2" data-target-index="2">
+          <div class="target-check">✓</div>
+          <div class="target-silhouette-wrapper" id="target-icon-2"></div>
+          <div class="target-name" id="target-name-2">...</div>
+        </div>
+
+        <div class="target-slot" id="target-slot-3" data-target-index="3">
+          <div class="target-check">✓</div>
+          <div class="target-silhouette-wrapper" id="target-icon-3"></div>
+          <div class="target-name" id="target-name-3">...</div>
+        </div>
+      </aside>
+
+      <!-- Discovery Pop-up Card Modal -->
+      <div id="discovery-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="discovery-title">
+        <div class="modal-card">
+          <div id="discovery-img-box"></div>
+          <h2 id="discovery-title">اكتشاف رائع!</h2>
+          <p id="discovery-desc">وصف العنصر المكتشف يظهر هنا</p>
+          <button id="btn-discovery-ok" class="btn-chunky btn-discovery-action" type="button">رائع! ✨</button>
+        </div>
+      </div>
+
+      <!-- Level Switcher Modal -->
+      <div id="level-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="level-modal-title">
+        <div class="modal-card">
+          <button id="btn-close-levels" class="btn-close-modal" type="button" aria-label="إغلاق">✕</button>
+          <h2 id="level-modal-title" class="modal-header-title">اختر بيئة الاستكشاف</h2>
+          <div class="levels-grid">
+            <!-- Level 1 Card -->
+            <div class="level-card level-card-1" id="level-card-1" data-level-id="1">
+              <div class="level-card-icon">🏡</div>
+              <div class="level-card-name">حديقة الروضة</div>
+              <div class="level-card-stars" id="level-1-stars">⭐⭐⭐⭐</div>
+            </div>
+            <!-- Level 2 Card -->
+            <div class="level-card level-card-2" id="level-card-2" data-level-id="2">
+              <div class="level-card-icon">🍄</div>
+              <div class="level-card-name">الغابة السحرية</div>
+              <div class="level-card-stars" id="level-2-stars">⭐⭐⭐⭐</div>
+            </div>
+            <!-- Level 3 Card -->
+            <div class="level-card level-card-3" id="level-card-3" data-level-id="3">
+              <div class="level-card-icon">🐠</div>
+              <div class="level-card-name">أعماق البحر</div>
+              <div class="level-card-stars" id="level-3-stars">⭐⭐⭐⭐</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory / Level Complete Modal -->
+      <div id="victory-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+        <div class="modal-card">
+          <h2 id="victory-title">أحسنت يا مستكشف! 🎉</h2>
+          <div id="victory-stars-box">
+            <svg class="victory-star" viewBox="0 0 24 24" fill="#FACC15"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <svg class="victory-star" viewBox="0 0 24 24" fill="#FACC15"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <svg class="victory-star" viewBox="0 0 24 24" fill="#FACC15"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+            <svg class="victory-star" viewBox="0 0 24 24" fill="#FACC15"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <p id="victory-desc">لقد اكتشفت جميع العناصر المخفية في هذه البيئة بنجاح!</p>
+          <div class="victory-actions">
+            <button id="btn-next-level" class="btn-chunky btn-discovery-action" type="button">المرحلة التالية ➔</button>
+            <button id="btn-replay-level" class="btn-chunky btn-reset" type="button">إعادة اللعب ↺</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sun Safety Warning Alert -->
+      <div id="sun-alert" role="alert">
+        <div class="sun-alert-icon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="14" fill="#FBBF24" stroke="#D97706" stroke-width="2.5"/>
+            <path d="M24 2v6M24 40v6M2 24h6M40 24h6M8.5 8.5l4.2 4.2M35.3 35.3l4.2 4.2M8.5 39.5l4.2-4.2M35.3 12.7l4.2-4.2" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+            <path d="M18 22c0-1 1-2 2-2h8c1 0 2 1 2 2v2c0 2-1 3-3 3h-6c-2 0-3-1-3-3v-2z" fill="#1E293B"/>
+            <line x1="17" y1="21" x2="31" y2="21" stroke="#1E293B" stroke-width="2"/>
+          </svg>
+        </div>
+        <div id="sun-alert-text">أوعى يا بطل! مينفعش نبص للشمس بالعدسة المكبرة عشان عينينا متتأذيش!</div>
+        <button id="btn-sun-alert-ok" class="btn-chunky btn-sun-alert-ok" type="button">فهمت! 👍</button>
+      </div>
+
+    </div> <!-- /#game-stage -->
+  </div> <!-- /#game-viewport -->
+
+  <!-- Stage Dynamic Scaling System (16:9 Aspect Ratio) -->
+  <script>
+    (function initStageScaling() {
+      const stage = document.getElementById('game-stage');
+      const STAGE_WIDTH = 1280;
+      const STAGE_HEIGHT = 720;
+
+      function updateScale() {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const scale = Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT);
+        stage.style.transform = `scale(${scale})`;
+      }
+
+      window.addEventListener('resize', updateScale, { passive: true });
+      window.addEventListener('orientationchange', updateScale, { passive: true });
+      if (window.ResizeObserver) {
+        new ResizeObserver(updateScale).observe(document.body);
+      }
+      updateScale();
+    })();
+  </script>
+
+  <!-- Modular Scripts Order -->
+  <script src="js/assets_data.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/artwork.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/magnifier.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
