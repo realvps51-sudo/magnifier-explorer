@@ -203,6 +203,7 @@
             <svg class="victory-star" viewBox="0 0 24 24" fill="#FACC15"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
           </div>
           <p id="victory-desc">لقد اكتشفت جميع العناصر المخفية في هذه البيئة بنجاح!</p>
+          <div id="victory-feedback-box" class="victory-feedback-box"></div>
           <div class="victory-actions">
             <button id="btn-next-level" class="btn-chunky btn-discovery-action" type="button">المرحلة التالية ➔</button>
             <button id="btn-replay-level" class="btn-chunky btn-reset" type="button">إعادة اللعب ↺</button>
@@ -237,7 +238,7 @@
       function updateScale() {
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const scale = Math.min(vw / STAGE_WIDTH, vh / STAGE_HEIGHT);
+        const scale = Math.min((vw - 64) / STAGE_WIDTH, (vh - 64) / STAGE_HEIGHT) * 0.94;
         stage.style.transform = `scale(${scale})`;
       }
 

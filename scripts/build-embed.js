@@ -33,8 +33,36 @@ const assetsData = {
   version: Date.now(),
   backgrounds: {},
   targets: {},
-  silhouettes: {}
+  silhouettes: {},
+  feedback: {},
+  lensFrames: {}
 };
+
+const lensFrameImgs = {
+  1: 'assets/lens_frame_1.png',
+  2: 'assets/lens_frame_2.png',
+  3: 'assets/lens_frame_3.png'
+};
+
+for (const [k, relPath] of Object.entries(lensFrameImgs)) {
+  const fullP = path.join(rootDir, relPath);
+  if (fs.existsSync(fullP)) {
+    assetsData.lensFrames[k] = 'data:image/png;base64,' + fs.readFileSync(fullP).toString('base64');
+  }
+}
+
+const feedbackImgs = {
+  sun_safety: 'assets/feedback_sun_safety.png',
+  hold_handle: 'assets/feedback_hold_handle.png',
+  magnifier_zoom: 'assets/feedback_magnifier_zoom.png'
+};
+
+for (const [k, relPath] of Object.entries(feedbackImgs)) {
+  const fullP = path.join(rootDir, relPath);
+  if (fs.existsSync(fullP)) {
+    assetsData.feedback[k] = 'data:image/png;base64,' + fs.readFileSync(fullP).toString('base64');
+  }
+}
 
 for (const [k, relPath] of Object.entries(bgs)) {
   const fullP = path.join(rootDir, relPath);

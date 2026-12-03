@@ -256,13 +256,21 @@
   function getLensFrame(levelId) {
     var id = parseInt(levelId, 10);
     var str = String(levelId).toLowerCase();
-    if (id === 1 || str === 'wood' || str === 'kindergarten' || str === 'level1') {
-      return getLensFrameWood();
-    } else if (id === 2 || str === 'branch' || str === 'enchanted_forest' || str === 'level2') {
-      return getLensFrameBranch();
+    var lvl = 1;
+    if (id === 2 || str === 'branch' || str === 'enchanted_forest' || str === 'level2') {
+      lvl = 2;
     } else if (id === 3 || str === 'periscope' || str === 'coral_reef' || str === 'level3') {
-      return getLensFramePeriscope();
+      lvl = 3;
     }
+    var assets = getAssets();
+    var frameUrl = (assets.lensFrames && assets.lensFrames[lvl]) ? assets.lensFrames[lvl] : null;
+    if (frameUrl) {
+      return '<svg viewBox="0 0 350 350" width="350" height="350" style="overflow: visible;">' +
+        '<image href="' + frameUrl + '" x="-14" y="-14" width="350" height="350" preserveAspectRatio="xMidYMid meet"/>' +
+        '</svg>';
+    }
+    if (lvl === 2) return getLensFrameBranch();
+    if (lvl === 3) return getLensFramePeriscope();
     return getLensFrameWood();
   }
 

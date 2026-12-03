@@ -448,19 +448,16 @@ lvl1Targets.forEach((t, idx) => {
 
 const discoveryModal = mockDoc.getElementById('discovery-modal');
 assert(
-  discoveryModal.classList.contains('active'),
-  'Discovery Card modal is active when target is claimed'
+  !discoveryModal.classList.contains('active'),
+  'Discovery Card modal is NOT shown per-item (feedback is shown at end of map)'
 );
 
-// Dismiss discovery card (as child clicking "رائع!")
-GameApp.closeDiscoveryCard();
-
-// Run timer for victory modal
+// Run timer for victory modal + end-of-map educational feedback
 setTimeout(() => {
   const victoryModal = mockDoc.getElementById('victory-modal');
   assert(
     victoryModal.classList.contains('active'),
-    'Victory modal is active after dismissing 4th target discovery card'
+    'Victory modal with end-of-map feedback is active after claiming all 4 targets'
   );
 
   // -----------------------------------------------------------------------------

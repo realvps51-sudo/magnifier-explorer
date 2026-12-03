@@ -229,7 +229,7 @@
     function applyScale() {
       const windowW = window.innerWidth;
       const windowH = window.innerHeight;
-      const scale = Math.min(windowW / 1280, windowH / 720);
+      const scale = Math.min((windowW - 64) / 1280, (windowH - 64) / 720) * 0.94;
 
       stageEl.style.transform = `scale(${scale})`;
       stageEl.style.transformOrigin = 'center center';
@@ -254,6 +254,11 @@
     currentLevelId = levelId;
     currentLevelData = getLevelData(levelId);
     claimedTargetIds.clear();
+
+    if (stageEl) {
+      stageEl.classList.remove('theme-level-1', 'theme-level-2', 'theme-level-3');
+      stageEl.classList.add(`theme-level-${levelId}`);
+    }
 
     // Update active state in Level Switcher cards
     for (let i = 1; i <= 3; i++) {
@@ -415,6 +420,8 @@
 
   /**
    * Claim Target Action (triggered manually via clicking lens target or claim button)
+   * Updates silhouettes & stars immediately without interrupting gameplay.
+   * Educational feedback is shown at the end of the map!
    */
   function handleClaimTarget(target) {
     if (!target || claimedTargetIds.has(target.id)) return;
@@ -429,8 +436,12 @@
     updateSilhouettesPanel();
     updateStarsBar();
 
-    // Show Discovery Card Popup (stays until user clicks "رائع!")
-    showDiscoveryCard(target);
+    // If all 4 targets in this map are found, show end-of-map educational feedback + victory
+    if (claimedTargetIds.size >= 4) {
+      setTimeout(() => {
+        showVictoryModal();
+      }, 450);
+    }
   }
 
   /**
@@ -532,6 +543,45 @@
         descEl.textContent = 'مبروك! لقد أتممت جميع البيئات الاستكشافية واكتشفت كل الأسرار الدقيقة!';
       } else {
         descEl.textContent = 'لقد اكتشفت جميع العناصر المخفية في هذه البيئة بنجاح!';
+      }
+    }
+
+    // End-of-map educational feedback (1: Sun Safety, 2: Holding Handle, 3: Magnifier Usage)
+    const feedbackBox = document.getElementById('victory-feedback-box');
+    if (feedbackBox) {
+      const fbAssets = (window.GAME_ASSETS && window.GAME_ASSETS.feedback) || {};
+      const feedbacks = {
+        1: {
+          title: '☀️ قاعدة الأمان: احذر من الشمس!',
+          text: 'لا ننظر أبداً إلى الشمس بالعدسة المكبرة لأنها تجمع الأشعة وقد تؤذي أعيننا!',
+          img: fbAssets.sun_safety || 'assets/feedback_sun_safety.png'
+        },
+        2: {
+          title: '✋ كيف نمسك العدسة بشكل صحيح؟',
+          text: 'نمسك العدسة المكبرة من المقبض الخشبي دائماً، ولا نلمس الزجاج بأيدينا حتى يبقى نظيفاً وواضحاً!',
+          img: fbAssets.hold_handle || 'assets/feedback_hold_handle.png'
+        },
+        3: {
+          title: '🔍 كيف تعمل العدسة المكبرة؟',
+          text: 'العدسة المكبرة تُظهر الأشياء الصغيرة بحجم كبير وواضح لنرى تفاصيلها الدقيقة التي لا نراها بالعين فقط!',
+          img: fbAssets.magnifier_zoom || 'assets/feedback_magnifier_zoom.png'
+        }
+      };
+      const fb = feedbacks[currentLevelId] || feedbacks[1];
+      feedbackBox.innerHTML = `
+        <div class="victory-feedback-art"></div>
+        <div class="victory-feedback-text">
+          <h3>${fb.title}</h3>
+          <p>${fb.text}</p>
+        </div>
+      `;
+      const artContainer = feedbackBox.querySelector('.victory-feedback-art');
+      if (artContainer) {
+        const imgEl = document.createElement('img');
+        imgEl.src = fb.img;
+        imgEl.alt = fb.title;
+        imgEl.style.cssText = 'width:100%;height:100%;object-fit:contain;border-radius:10px;';
+        artContainer.appendChild(imgEl);
       }
     }
 
