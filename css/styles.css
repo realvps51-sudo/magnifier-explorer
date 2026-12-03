@@ -1107,3 +1107,8 @@ body {
 #drag-hint {
   display: none !important;
 }
+
+/* Hide broken drag-hint pointer notice */
+#drag-hint {
+  display: none !important;
+}

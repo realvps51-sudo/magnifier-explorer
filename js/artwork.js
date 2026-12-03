@@ -266,7 +266,7 @@
     var frameUrl = (assets.lensFrames && assets.lensFrames[lvl]) ? assets.lensFrames[lvl] : null;
     if (frameUrl) {
       return '<svg viewBox="0 0 350 350" width="350" height="350" style="overflow: visible;">' +
-        '<image href="' + frameUrl + '" x="0" y="0" width="350" height="350" preserveAspectRatio="xMidYMid meet"/>' +
+        '<image href="' + frameUrl + '" x="-35" y="-35" width="420" height="420" preserveAspectRatio="xMidYMid meet"/>' +
         '</svg>';
     }
     if (lvl === 2) return getLensFrameBranch();
