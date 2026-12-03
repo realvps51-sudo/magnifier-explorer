@@ -1102,3 +1102,8 @@ body {
   line-height: 1.45;
   margin: 0;
 }
+
+/* Hide broken drag-hint pointer notice */
+#drag-hint {
+  display: none !important;
+}
